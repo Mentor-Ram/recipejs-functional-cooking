@@ -66,8 +66,15 @@ const recipes = [
     }
 ];
 
+let currentFilter = 'all';
+let currentSort = 'none';
+
+
 // Select container
 const recipeContainer = document.querySelector('#recipe-container');
+const filterButtons = document.querySelectorAll('[data-filter]');
+const sortButtons = document.querySelectorAll('[data-sort]');
+
 
 // Create recipe card
 const createRecipeCard = (recipe) => {
@@ -85,6 +92,19 @@ const createRecipeCard = (recipe) => {
     `;
 };
 
+const updateDisplay = () => {
+    let result = recipes;
+
+    result = applyFilter(result, currentFilter);
+    result = applySort(result, currentSort);
+
+    renderRecipes(result);
+
+    console.log(
+        `Displaying ${result.length} recipes (Filter: ${currentFilter}, Sort: ${currentSort})`
+    );
+};
+
 // Render recipes
 const renderRecipes = (recipesToRender) => {
     recipeContainer.innerHTML = recipesToRender
@@ -92,5 +112,80 @@ const renderRecipes = (recipesToRender) => {
         .join('');
 };
 
+const filterByDifficulty = (recipes, difficulty) => {
+    return recipes.filter(recipe => recipe.difficulty === difficulty);
+};
+
+const filterQuickRecipes = (recipes) => {
+    return recipes.filter(recipe => recipe.time < 30);
+};
+
+const applyFilter = (recipes, filterType) => {
+    switch (filterType) {
+        case 'easy':
+        case 'medium':
+        case 'hard':
+            return filterByDifficulty(recipes, filterType);
+        case 'quick':
+            return filterQuickRecipes(recipes);
+        default:
+            return recipes;
+    }
+};
+
+const sortByName = (recipes) => {
+    return [...recipes].sort((a, b) =>
+        a.title.localeCompare(b.title)
+    );
+};
+
+const sortByTime = (recipes) => {
+    return [...recipes].sort((a, b) => a.time - b.time);
+};
+
+const applySort = (recipes, sortType) => {
+    switch (sortType) {
+        case 'name':
+            return sortByName(recipes);
+        case 'time':
+            return sortByTime(recipes);
+        default:
+            return recipes;
+    }
+};
+const updateActiveButtons = () => {
+    filterButtons.forEach(btn => {
+        btn.classList.toggle(
+            'active',
+            btn.dataset.filter === currentFilter
+        );
+    });
+
+    sortButtons.forEach(btn => {
+        btn.classList.toggle(
+            'active',
+            btn.dataset.sort === currentSort
+        );
+    });
+};
+filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        currentFilter = button.dataset.filter;
+        updateActiveButtons();
+        updateDisplay();
+    });
+});
+
+sortButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        currentSort = button.dataset.sort;
+        updateActiveButtons();
+        updateDisplay();
+    });
+});
+
+
 // Initialize app
-renderRecipes(recipes);
+updateDisplay();
+updateActiveButtons();
+
